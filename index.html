@@ -1,0 +1,656 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الاختبارات التفاعلي الشامل</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#1e40af',
+                        accent: '#f59e0b',
+                        success: '#10b981',
+                        error: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .option-radio:checked + div {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            font-weight: bold;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+        .correct-answer {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #10b981 !important; /* green-500 */
+            color: #166534 !important;
+        }
+        .wrong-answer {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+            color: #991b1b !important;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header & Timer -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-secondary truncate">منصة الاختبارات</h1>
+            
+            <div id="timerContainer" class="hidden flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full border border-gray-300 shadow-inner">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="timerDisplay" class="text-xl font-mono font-bold text-secondary">00:00</span>
+            </div>
+
+            <button onclick="goHome()" id="homeBtn" class="hidden text-sm font-semibold text-gray-500 hover:text-primary transition flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                القائمة
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <!-- Menu Screen -->
+        <div id="menuScreen" class="max-w-5xl mx-auto text-center space-y-8 animate-fade-in py-10">
+            <div class="mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">بنك الأسئلة الشامل</h2>
+                <p class="text-gray-600 text-lg">اختر النموذج للبدء في الاختبار التفاعلي</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Mid 65 Button -->
+                <button onclick="startQuiz('mid65')" class="group relative bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all border-b-4 border-blue-500 hover:-translate-y-2">
+                    <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-blue-100 p-5 rounded-full group-hover:bg-blue-600 transition-colors shadow-sm">
+                        <span class="text-2xl font-bold text-blue-600 group-hover:text-white">65</span>
+                    </div>
+                    <h3 class="mt-8 text-2xl font-bold text-gray-800 group-hover:text-blue-600">أسئلة مد 65</h3>
+                    <p class="text-sm text-gray-500 mt-2">اختبار منتصف الفصل</p>
+                </button>
+
+                <!-- Mid 64 Button -->
+                <button onclick="startQuiz('mid64')" class="group relative bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all border-b-4 border-indigo-500 hover:-translate-y-2">
+                    <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-100 p-5 rounded-full group-hover:bg-indigo-600 transition-colors shadow-sm">
+                        <span class="text-2xl font-bold text-indigo-600 group-hover:text-white">64</span>
+                    </div>
+                    <h3 class="mt-8 text-2xl font-bold text-gray-800 group-hover:text-indigo-600">أسئلة مد 64</h3>
+                    <p class="text-sm text-gray-500 mt-2">اختبار الدفعة السابقة</p>
+                </button>
+
+                <!-- Final 65 Button -->
+                <button onclick="startQuiz('final65')" class="group relative bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all border-b-4 border-amber-500 hover:-translate-y-2">
+                    <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-amber-100 p-5 rounded-full group-hover:bg-amber-600 transition-colors shadow-sm">
+                        <span class="text-2xl font-bold text-amber-600 group-hover:text-white">F</span>
+                    </div>
+                    <h3 class="mt-8 text-2xl font-bold text-gray-800 group-hover:text-amber-600">أسئلة فاينل 65</h3>
+                    <p class="text-sm text-gray-500 mt-2">النسخة الثانية / الفاينل</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="quizArea" class="hidden max-w-7xl mx-auto">
+            <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-end border-b pb-4 gap-4">
+                <div>
+                    <h2 id="currentQuizTitle" class="text-2xl font-bold text-secondary"></h2>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="text-sm bg-blue-100 text-blue-800 px-2 py-0.5 rounded">عدد الأسئلة: <span id="qCount" class="font-bold">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Grid -->
+            <div id="questionsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
+                <!-- Questions injected via JS -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-12 flex flex-col items-center gap-4 pb-12">
+                <button onclick="submitQuiz()" id="submitBtn" class="w-full md:w-auto bg-gradient-to-r from-primary to-secondary hover:from-blue-700 hover:to-blue-900 text-white font-bold py-4 px-16 rounded-full shadow-lg transform transition hover:scale-105 text-lg flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    تسليم الإجابات
+                </button>
+                
+                <!-- Result Actions -->
+                <div id="resultActions" class="hidden flex flex-col md:flex-row gap-4 w-full md:w-auto">
+                    <button onclick="retryQuiz()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full shadow-md transition flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        إعادة المحاولة
+                    </button>
+                    
+                    <button onclick="downloadResults()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-md transition flex items-center justify-center gap-2 animate-bounce">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        تحميل النتيجة (تقرير كامل)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Summary Box -->
+            <div id="resultSummary" class="hidden mx-auto max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 mb-10 transform transition-all duration-500 ease-out translate-y-4 opacity-0">
+                <div class="bg-gradient-to-r from-gray-800 to-gray-900 text-white p-6 text-center">
+                    <h3 class="text-2xl font-bold">ملخص النتيجة</h3>
+                </div>
+                <div class="p-8 text-center">
+                    <div class="flex justify-center items-center mb-6">
+                        <div class="relative h-32 w-32 flex items-center justify-center">
+                            <svg class="h-full w-full transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="text-gray-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                                <path id="scoreCircle" class="text-primary transition-all duration-1000 ease-out" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                            </svg>
+                            <span id="scoreDisplay" class="absolute text-2xl font-bold text-gray-800">0%</span>
+                        </div>
+                    </div>
+                    <p id="scoreText" class="text-xl font-bold mb-2 text-gray-800"></p>
+                    <p class="text-gray-500">لقد أجبت بشكل صحيح على <span id="correctCount" class="font-bold text-success">0</span> من أصل <span id="totalCount" class="font-bold">0</span> سؤال</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t py-6 text-center text-sm text-gray-500">
+        <p>تطبيق المراجعة الذكية &copy; 2024</p>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        /* DATA STRUCTURE 
+           Converted from your text. 
+           Indices: 0=أ, 1=ب, 2=ج, 3=د 
+        */
+        const quizData = {
+            mid64: [
+                { q: "إن الهدف أو القصد من جريمة المقابر الجماعية هي:", o: ["انتهاك الأحكام الشرعية", "انتهاك القيم الإنسانية", "إخفاء معالم الجريمة", "انتهاك حرمة الضحايا"], a: 2 },
+                { q: "يُعد أبرز أدوات الدولة فاعلية في صيانة حقوق الإنسان وتعضيدها هو:", o: ["الجهاز التشريعي", "الجهاز التنفيذي", "الجهاز القضائي", "مجلس الخدمة الاتحادي"], a: 2 },
+                { q: "ظهرت علوم فرعية دقيقة لدراسة الجريمة والمجرم مثل:", o: ["علم السلوك الإجرامي", "علم الاقتصاد الإجرامي", "علم الأحياء الإجرامي", "علم النفس الإجرامي"], a: 3 },
+                { q: "غاز السارين هو مادة تهاجم جزيئاتها:", o: ["الجهاز العصبي", "الجهاز الهضمي", "الجهاز العضلي", "الجهاز المناعي"], a: 0 },
+                { q: "جريمة أحداث صلاة الجمعة حدثت عام:", o: ["2000", "1999", "1998", "1997"], a: 1 },
+                { q: "إن آلية الإفقار العلمي والثقافي تندرج ضمن:", o: ["آليات الجرائم الاجتماعية", "آليات الجرائم السياسية", "آليات جرائم انتهاك حقوق الإنسان", "آليات الجرائم النفسية"], a: 3 },
+                { q: "إن تجنيد الفتوات أو ما يطلق عليهم بالمصطلح العراقي الشعبي (الأشقياء) للعمل ضمن أجهزة الدولة تندرج ضمن:", o: ["آلية الرعب والتخويف", "آلية جريمة التطهير العرقي والمذهبي", "آلية الضغط والعقاب النفسي", "آلية الإفقار العلمي والثقافي"], a: 0 },
+                { q: "تعد هذه الجريمة من أكثر أشكال انتهاكات حقوق الإنسان تنكراً وتدنياً:", o: ["الجرائم البيئية", "جرائم حرية الدين والمعتقد", "جريمة مصادرة الأموال", "جريمة التهجير"], a: 3 },
+                { q: "اعتمد النظام البعثي منذ تسنمه للحكم على تعبئة الجماهير وعسكرة المجتمع والغرض من ذلك:", o: ["عنصر دعم لحكمه", "لحمايته من ردود أفعال المواطنين الرافضين لحكمه", "لتصفية المعارضين", "لدعمه في الانتخابات"], a: 1 },
+                { q: "إن (الانتهاكات الجسيمة للقانون الدولي التي ترتكب ضد مدنيين أو مقاتلين في أثناء نزاع مسلح) هو فعل يندرج ضمن:", o: ["جرائم ضد الإنسانية", "جرائم الإبادة الجماعية", "جرائم الحرب", "انتهاكات حقوق الإنسان"], a: 2 },
+                { q: "التشريع بشكل عام يتحمل مسؤولية تحقيق التوازن الذي يوقف الصراع بين:", o: ["مصلحة الدولة ومصلحة الأسرة", "مصلحة الدولة من جهة ومصلحة الفرد من جهة أخرى", "مصلحة المجتمع ومصلحة الفرد", "مصلحة الشعب ومصلحة الدولة"], a: 1 },
+                { q: "أحد هذه الغازات مصنف على أنه أحد أسلحة الدمار الشامل وقد تم حظره بشكل أساسي:", o: ["غاز السيانيد", "غاز الخردل", "غاز الرادون", "غاز السارين"], a: 1 },
+                { q: "يعد (الهروب من المسؤولية الاجتماعية) من ضمن:", o: ["الجرائم الاجتماعية", "جرائم حرية الدين والمعتقد", "جرائم السلطة والحكومة", "انتهاكات حقوق الإنسان"], a: 0 },
+                { q: "اعتمد نظام البعث في قرارات الإعدام ضد العراقيين ولاسيما إذا كانت التهمة الموجهة للشخص تهمة:", o: ["قانونية", "عنصرية", "سياسية", "عشائرية"], a: 2 },
+                { q: "تعريض الممتلكات الشخصية كالبيوت والسلع التجارية في المحال إلى ظاهرة (الفرهود) قهراً لأصحابها هي من ضمن:", o: ["آلية التطهير العرقي والمذهبي", "آلية الضغط والعقاب النفسي", "آلية الإفقار والتجويع", "آلية احتكار المواد الغذائية"], a: 1 },
+                { q: "توجيه فلسفة النظام التربوي نحو تمجيد شخص رأس النظام هي من آثار:", o: ["الجرائم النفسية", "الجرائم السياسية", "جرائم السلطة والحكومة", "الجرائم الاجتماعية"], a: 0 },
+                { q: "تسييس السلطة القضائية وتحزيبها هي إحدى صور:", o: ["الجرائم الموجهة إلى علماء الدين", "الجرائم الموجهة إلى طائفة معينة", "انتهاك حقوق الإنسان", "الجرائم السياسية"], a: 2 },
+                { q: "إضعاف الانتماء الوطني لدى الكثير من أبناء الشعب العراقي هي من آثار:", o: ["الجرائم الاجتماعية", "الجرائم النفسية", "الجرائم السياسية", "جرائم المقابر الجماعية"], a: 1 },
+                { q: "إحدى نتائج (انتفاضة أربعينية الإمام الحسين):", o: ["منبهاً للجماهير وعاملاً على إيقاظها وتوعيتها", "توثيق صلة المجتمع بالشريعة", "قوة النظام وقدرته على مواجهة الانتفاضات", "القضاء على الفساد المنتشر"], a: 0 },
+                { q: "إن (فرض تدابير تستهدف منع الإنجاب داخل الجماعة) تصنف ضمن:", o: ["جرائم الحرب", "جرائم ضد الإنسانية", "جرائم الإبادة الجماعية", "جرائم حرية الدين والمعتقد"], a: 2 },
+                { q: "إنهاء روح الحماسة والثورة لدى الجماهير هي من أهم غايات:", o: ["الجرائم الموجهة إلى علماء الدين", "الانتفاضة الشعبانية", "انتهاك حقوق الإنسان وجرائم السلطة", "انتفاضة أربعينية الإمام الحسين"], a: 0 },
+                { q: "تعد المقابر الجماعية إحدى أبرز وجوه جرائم:", o: ["حرية الدين والمعتقد", "الإبادة الجماعية", "البيئة", "التهجير"], a: 1 },
+                { q: "انتهاك خصوصية المواطن بزرع الوكلاء والجواسيس هي إحدى صور:", o: ["آلية الرعب والتخويف", "انتهاك حقوق الإنسان", "اعتقال وتعذيب أصحاب الفكر", "آلية جريمة التطهير العرقي والمذهبي"], a: 1 },
+                { q: "تندرج جريمة (تجفيف الأهوار) تحت ما يسمى بـ:", o: ["الجرائم الاجتماعية", "الجرائم السياسية", "جرائم الإبادة الجماعية", "الجرائم النفسية"], a: 2 },
+                { q: "مصطلح (الأرض المحروقة) هو مصطلح:", o: ["سياسي", "اقتصادي", "فني", "عسكري"], a: 3 },
+                { q: "يندرج تحت مسمى (جرائم حرية الدين والمعتقد):", o: ["العنف الديني", "الصراع الديني", "التعصب الديني", "الإكراه الديني"], a: 0 },
+                { q: "إضعاف القدرة النقدية والشرائية للدينار العراقي نتيجة السياسات الخاطئة هي من ضمن:", o: ["آلية احتكار المواد الغذائية", "آلية الإفقار والتجويع", "آلية الضغط والعقاب النفسي", "آلية الرعب والتخويف"], a: 1 },
+                { q: "إن احتكار وسائل التربية والتعليم والسيطرة على برامج المدارس يعتبر من:", o: ["الجرائم الاجتماعية", "انتهاك حقوق الإنسان وجرائم السلطة", "اعتقال وتعذيب أصحاب الفكر", "الجرائم السياسية"], a: 1 },
+                { q: "أحد الآثار الناجمة لتجريف بساتين النخيل هي:", o: ["تضرر قطاع السياحة", "زيادة ظاهرة الاحتباس الحراري", "تلوث التربة", "انقراض أنواع كثيرة من الأسماك"], a: 1 },
+                { q: "جرائم الاغتيالات السياسية للشخصيات الوطنية هي إحدى صور:", o: ["آلية الضغط والعقاب النفسي", "آلية الرعب والتخويف", "انتهاك حقوق الإنسان", "آلية جريمة التطهير العرقي والمذهبي"], a: 2 },
+                { q: "إن (تعمد إحداث معاناة شديدة أو إلحاق أذى خطير بالجسم أو بالصحة) هو فعل يندرج ضمن:", o: ["جرائم الإبادة الجماعية", "جرائم الحرب", "جرائم ضد الإنسانية", "الجرائم النفسية"], a: 1 },
+                { q: "إحدى نتائج انتفاضة أربعينية الإمام الحسين:", o: ["كشفت عن ضعف النظام وتهوره", "ضعف القدرات والقابليات التي تملكها الأمة", "الحرية بكافة أشكالها", "قوة الشعب وقدرته على رفض الولاء"], a: 0 },
+                { q: "إن سياسة النظام البعثي في العراق أدت إلى:", o: ["انحسار معدلات التلوث", "ازدياد مساحة الرقعة الزراعية", "انحسار الأراضي الخضراء", "تنوع المنتجات الزراعية"], a: 2 }
+            ],
+            mid65: [
+                { q: "انتهاك حق الملكية ومصادرة أموال المواطنين تعتبر من:", o: ["الجرائم الاجتماعية", "الجرائم الدولية", "جرائم السلطة", "الجرائم النفسية"], a: 2 },
+                { q: "أهم وظائف المحكمة الجنائية العراقية العليا هي:", o: ["النظر في النزاعات العشائرية", "النظر في انتهاك جرائم القوانين العراقية", "تعديل الدستور العراقي", "النظر في الجرائم الجنائية الاعتيادية فقط"], a: 1 },
+                { q: "جريمة تعذيب الشيوخ والأطفال والنساء تعتبر من:", o: ["انتهاك لحقوق الإنسان", "الجرائم البيئية", "الجرائم الاقتصادية", "المخالفات الإدارية"], a: 0 },
+                { q: "تعريف الجريمة لغةً بأنها:", o: ["الفضيلة", "ذنب", "القانون", "الحق"], a: 1 },
+                { q: "الجريمة في علم الاجتماع تُعرف بأنها:", o: ["كل فعل يعاقب عليه القانون", "مخالفة الأوامر الإلهية", "أفعال وسلوكيات تتعارض مع المصلحة العامة للجماعة", "صراعات نفسية مكبوتة"], a: 2 },
+                { q: "تأسست المحكمة الجنائية العراقية العليا سنة:", o: ["2003", "2005", "1958", "1991"], a: 1 },
+                { q: "انتهاك حق المواطنة وإسقاط الجنسية تعتبر من:", o: ["انتهاكات لحقوق الإنسان", "الجرائم البيئية", "الجرائم الاقتصادية", "جرائم السير"], a: 0 },
+                { q: "عرف القانون الجريمة بأنها:", o: ["كل فعل يعاقب عليه القانون", "كل فعل يخالف العادات", "كل سلوك نفسي مضطرب", "كل فعل يضر بالبيئة فقط"], a: 0 },
+                { q: "وقعت جريمة الدجيل عام:", o: ["1980", "1982", "1988", "1991"], a: 1 },
+                { q: "جريمة السرقة والمخدرات تعتبر:", o: ["جريمة سياسية", "جريمة دولية", "جريمة اجتماعية", "جريمة حرب"], a: 2 },
+                { q: "إهمال المؤسسات التربوية والتعليمية يعتبر من:", o: ["انتهاك لحقوق الإنسان", "التطوير الإداري", "سياسة التقشف", "الجرائم البيئية"], a: 0 },
+                { q: "من صور الابتزاز بالتهديد من قبل عناصر الحزب:", o: ["توزيع الأراضي السكنية", "فرض الأتاوات على المواطنين والتجار وأصحاب المصالح", "تقديم المنح المالية", "الإعفاء الضريبي"], a: 1 },
+                { q: "المستوى التشريعي هو:", o: ["تنفيذ القوانين في مراكز الشرطة", "أدوات الضمانة الدستورية للحقوق والواجبات", "إصدار الأحكام القضائية", "متابعة عمل الوزارات"], a: 1 },
+                { q: "وقعت جريمة حلبجة عام:", o: ["1982", "1988", "1991", "2003"], a: 1 },
+                { q: "تهديد وزعزعة الأمن في المنطقة والعالم بالحروب تعتبر من:", o: ["الجرائم الاجتماعية", "جرائم السلطة", "الجرائم النفسية", "الجنح البسيطة"], a: 1 },
+                { q: "الإخفاء القسري يعتبر من:", o: ["انتهاكات لحقوق الإنسان", "إجراءات التحقيق الروتينية", "العقوبات الانضباطية", "وسائل التأهيل الاجتماعي"], a: 0 },
+                { q: "من صور تسييس السلطة القضائية وتحزيبها:", o: ["محكمة التمييز", "محكمة البداءة", "محكمة الثورة", "المحكمة الاتحادية"], a: 2 },
+                { q: "يعتبر التعذيب من الجرائم:", o: ["ضد الإنسانية", "الاقتصادية", "البيئية", "المعلوماتية"], a: 0 },
+                { q: "من وسائل آلية الإفقار والتجويع:", o: ["زيادة الرواتب", "خفض رواتب شريحة الموظفين", "توزيع الحصة التموينية كاملة", "دعم المشاريع الصغيرة"], a: 1 },
+                { q: "تنعكس آثار الجريمة الاجتماعية على:", o: ["العلاقات والثقة بين أفراد المجتمع", "السياسة الخارجية للدولة", "التوازن البيئي", "احتياطي البنك المركزي"], a: 0 },
+                { q: "موقف النظام البعثي من الدين يتمثل بـ:", o: ["بناء الجوامع والمدارس الدينية", "تدمير دور العبادة كالمساجد والكنائس والحسينيات", "طباعة الكتب الدينية وتوزيعها", "دعم الحوزات العلمية"], a: 1 },
+                { q: "هدف الجرائم الموجهة إلى علماء الدين والمفكرين:", o: ["إنهاء صلة المجتمع بالشرع والعقيدة", "تطوير الخطاب الديني", "حماية المؤسسات الدينية", "نشر التسامح"], a: 0 },
+                { q: "يعتبر التجنيد الإجباري في صفوف الجيش من:", o: ["واجبات المواطنة الطوعية", "انتهاك لحقوق الإنسان وجرائم السلطة", "الخدمات الاجتماعية", "الأنشطة الرياضية"], a: 1 },
+                { q: "قتل أفراد من الجماعة يعتبر من:", o: ["جرائم الإبادة الجماعية", "الجرائم الاجتماعية", "الجنح", "المخالفات"], a: 0 },
+                { q: "حماية أفراد الشعب أمام سطوة الدولة تكون من صلاحية:", o: ["السلطة التنفيذية", "سلطة القضاء", "السلطة التشريعية", "الإعلام"], a: 1 },
+                { q: "الرعب والتخويف يعتبر من:", o: ["الجرائم الاقتصادية", "الجرائم البيئية", "الجرائم النفسية", "الجرائم الإدارية"], a: 2 },
+                { q: "وقعت انتفاضة صفر عام:", o: ["1977", "1979", "1991", "1999"], a: 0 },
+                { q: "انتهاك حقوق الأقليات من التركمان والأكراد والمسيحيين تعتبر من:", o: ["الجرائم الاقتصادية", "انتهاك لحقوق الإنسان", "الجرائم البيئية", "المخالفات المرورية"], a: 1 },
+                { q: "إعدام التجار العراقيين وقع عام:", o: ["1988", "1990", "1992", "1995"], a: 2 },
+                { q: "تُقسم الجرائم (حسب أحد التصنيفات في المادة) إلى:", o: ["الجرائم الفضائية", "الجرائم النفسية", "الجرائم الرياضية", "الجرائم الفنية"], a: 1 },
+                { q: "المبادئ الأساسية للمستوى التنفيذي تتضمن:", o: ["مبدأ عدم المساواة", "مبدأ التمييز بين المواطنين", "مبدأ المساواة وعدم التمييز أمام القانون", "مبدأ العقاب الجماعي"], a: 2 },
+                { q: "من آثار الجرائم النفسية:", o: ["قوة النسيج الاجتماعي", "ضعف الانتماء الوطني لأبناء الشعب", "تطور المستوى العلمي", "الازدهار الاقتصادي"], a: 1 },
+                { q: "من صور عسكرة المجتمع (الجيش):", o: ["فرق الكشافة المدرسية", "جيش النخوة", "منظمات المجتمع المدني", "النقابات العمالية"], a: 1 },
+                { q: "تكون قرارات المحكمة الجنائية العراقية العليا:", o: ["خاضعة لرقابة الحكومة", "قرارات تتمتع باستقلال تام", "قرارات استشارية فقط", "تابعة لوزارة العدل"], a: 1 },
+                { q: "استُخدم غاز الخردل في قصف:", o: ["مدينة بغداد", "مدينة البصرة", "مدينة حلبجة", "مدينة الموصل"], a: 2 },
+                { q: "منع طباعة الكتب الفكرية والدينية تعتبر من:", o: ["الازدهار الثقافي", "الإفقار الثقافي والعلمي", "الرقابة الصحية", "التنظيم الإداري"], a: 1 },
+                { q: "جرائم الحرب هي:", o: ["خروقات لاتفاقية جنيف عام 1949", "خروقات لقانون المرور", "خروقات للقانون التجاري", "خروقات للوائح البلدية"], a: 0 },
+                { q: "السجن أو الحرمان الشديد من الحرية البدنية تعتبر من:", o: ["جرائم ضد الإنسانية", "جرائم الحق العام", "العقوبات التأديبية", "الإجراءات الإدارية"], a: 0 },
+                { q: "الجرائم الدولية هي:", o: ["الأقل خطورة", "الأشد خطورة على السلم والأمن الوطني والدولي", "الجرائم المحلية البسيطة", "الجرائم التي لا يعاقب عليها القانون"], a: 1 },
+                { q: "وقعت جريمة الأنفال على:", o: ["المواطنين التركمان", "المواطنين في الجنوب", "المواطنين الكرد", "سكان الأهوار"], a: 2 }
+            ],
+            final65: [
+                { q: "يُرتب الشرع للمجرم جزاءً:", o: ["جنائياً", "مدنياً", "إدارياً", "سياسياً"], a: 0 },
+                { q: "تسري ولاية المحكمة الجنائية العراقية العليا على كل شخص طبيعي سواء كان:", o: ["عراقي", "غير عراقي", "عراقي مقيم خارج العراق", "عراقي أم غير عراقي مقيم في العراق"], a: 3 },
+                { q: "تعتبر جرائم الحرب من الجرائم:", o: ["البيئية", "الدولية", "انتهاكات حقوق الإنسان", "السياسية"], a: 1 },
+                { q: "إن الدولة بحكم وظيفتها مسؤولة عن حماية:", o: ["مصلحة المجتمع", "مصلحة الأسرة", "مصلحة الفرد", "جميع المصالح القانونية للمجتمع"], a: 3 },
+                { q: "انتهاك حق الملكية ومصادرة أموال المواطنين من دون مسوغ قانوني يعتبر من صور:", o: ["جرائم التهجير", "الجرائم الاجتماعية", "انتهاكات حقوق الإنسان وجرائم السلطة", "الجرائم السياسية"], a: 2 },
+                { q: "يعتبر الاعتداء على أصحاب السلك الدبلوماسي من الجرائم:", o: ["النفسية", "جرائم حرية الدين والمعتقد", "الاجتماية", "السياسية"], a: 3 },
+                { q: "حدثت جريمة قمع الانتفاضة الشعبانية عام:", o: ["1988", "1989", "1990", "1991"], a: 3 },
+                { q: "دفن الضحايا في المقابر الجماعية على نحو ثابت دون مراعاة:", o: ["القيم الإنسانية", "تنظيم الدفن", "حرمة الضحايا", "هوية الميت"], a: 3 },
+                { q: "فرض تدابير تستهدف منع الإنجاب داخل الجماعة أحد أساليب جرائم:", o: ["الجرائم ضد الإنسانية", "الحرب", "الإبادة الجماعية", "التهجير"], a: 2 },
+                { q: "إحدى نتائج انتفاضة صفر (أربعينية الإمام الحسين):", o: ["كانت نهاية لسلسلة انتفاضات", "كانت بداية لسلسلة انتفاضات شهدتها مدن العراق", "كانت بمثابة خيبة أمل", "قوة النظام لمواجهة أي انتفاضة"], a: 1 },
+                { q: "ظهرت علوم فرعية دقيقة لدراسة الجريمة والمجرم مثل:", o: ["علم بيئة الجريمة", "علم ثقافة الجريمة", "علم تاريخ الجريمة", "علم جغرافية الجريمة"], a: 3 },
+                { q: "انتهاك حق الحياة للأجنة بقتل الحوامل من صور الجرائم:", o: ["النفسية", "الإبادة الجماعية", "السياسية", "انتهاكات حقوق الإنسان وجرائم السلطة"], a: 3 },
+                { q: "شهدت إحدى محافظات العراق أكبر عملية للإبادة البيئية والبشرية وهي:", o: ["كربلاء", "النجف", "البصرة", "ديالى"], a: 2 },
+                { q: "افتعال شركات وهمية تقوم بأخذ أموال ومدخراتهم بحجة الاستثمار هي من وسائل:", o: ["آلية احتكار المواد الغذائية", "آلية الضغط والعقاب النفسي", "آلية الرعب والتخويف", "آلية الإفقار والتجويع"], a: 3 },
+                { q: "الجريمة من الناحية الاجتماعية تمثل تعارضاً مع:", o: ["الرأي العام الاجتماعي", "الصراع الاجتماعي", "الشذوذ الاجتماعي", "السلوك الاجتماعي"], a: 3 },
+                { q: "أهم المبادئ الأساسية للمستوى التنفيذي:", o: ["مبدأ التناسب بين الجريمة والعقاب", "مبدأ رجعية قانون العقوبات", "مبدأ عدم شخصية العقوبة", "مبدأ عدم شرعية الجرائم والعقوبات"], a: 0 },
+                { q: "استعملت قوات التحالف الدولي بقيادة الولايات المتحدة ذخائر اليورانيوم المنضب في حرب:", o: ["العالمية الثانية", "الخليج الأولى", "الخليج الثانية", "الخليج الثالثة"], a: 2 },
+                { q: "تعرضت كنيسة مار يوسف في منطقة العمادية للتدمير عام:", o: ["1989", "1988", "1987", "1986"], a: 1 },
+                { q: "يمثل القضاء ضمانة لحماية المجتمع أمام سطوة:", o: ["الدولة", "مجلس النواب", "مجلس الوزراء", "رئاسة الجمهورية"], a: 0 },
+                { q: "جريمة مصادرة الأموال تحدث:", o: ["بشكل قانوني", "بشكل شرعي", "بشكل غير قانوني أو بالقوة دون وجه حق", "باستخدام القوة"], a: 2 },
+                { q: "تعتبر إحدى الطرق والوسائل البشعة التي تم اتباعها لتدمير بيئة العراق:", o: ["الأرض المحروقة", "مياه الصرف الصحي", "دفن النفايات الحربية", "الرعي الجائر"], a: 0 },
+                { q: "اعتقال الوالدين إرغاماً لمن يعارض النظام أحد أساليب:", o: ["آلية الرعب والتخويف", "آلية جريمة التطهير العرقي والمذهبي", "آلية الإفقار والتجويع", "آلية الضغط والعقاب النفسي"], a: 3 },
+                { q: "بدأ الغزو الأمريكي للعراق بمعركة بدأت:", o: ["17-3-2003", "19-3-2003", "21-3-2003", "23-3-2003"], a: 1 },
+                { q: "يعتبر عدم الإبلاغ عن استعمال مواد خطرة من الجرائم:", o: ["البيئية", "الاجتماعية", "النفسية", "جرائم السلطة والحكومة"], a: 0 },
+                { q: "الغاية من الجرائم الموجهة إلى علماء الدين وخطباء المنابر:", o: ["بث النزعة الوطنية", "بث النزعة القومية", "بث النزعة الطائفية بين أطياف المجتمع العراقي", "بث النزعة العنصرية"], a: 2 },
+                { q: "الإبادة تعتبر أحد أساليب:", o: ["الجرائم ضد الإنسانية", "الجرائم البيئية", "جرائم الحرب", "جرائم السلطة والحكومة"], a: 0 },
+                { q: "تعرض الكرد البارزانيون لحملة إبادة جماعية عام:", o: ["1985", "1983", "1981", "1979"], a: 1 },
+                { q: "من آثار الجرائم النفسية:", o: ["كشفت عن ضعف النظام", "اغتيال العلماء", "الاستياء والتذمر", "تأهيل الشعب العراقي نفسياً واجتماعياً وفكرياً لتقبل التدخل الخارجي"], a: 3 },
+                { q: "يندرج تحت مسمى جرائم حرية الدين والمعتقد:", o: ["العنف الديني", "التعصب الديني", "الإكراه الديني", "الجهل الديني"], a: 0 },
+                { q: "تسنم حزب البعث السلطة عام:", o: ["1964", "1966", "1968", "1970"], a: 2 },
+                { q: "زج عصابات التسليب في المجتمع وتشجيعها هي من وسائل:", o: ["آلية الضغط والعقاب النفسي", "آلية احتكار المواد الغذائية", "آلية الإفقار والتجويع", "آلية الرعب والتخويف"], a: 3 },
+                { q: "الجرائم النفسية تنطوي على أفعال وسلوكيات تؤذي:", o: ["المجتمع نفسياً", "العائلة نفسياً", "الضحية نفسياً", "الأقرباء نفسياً"], a: 2 },
+                { q: "إفراغ العراق من طاقاته وقياداته الدينية والعلمية والثقافية والفنية هي إحدى آثار:", o: ["انتفاضة أربعينية الإمام الحسين", "الجرائم السياسية", "الجرائم الاجتماعية", "الجرائم النفسية"], a: 3 },
+                { q: "سُميت أحداث عام 1987-1988 بـ:", o: ["جريمة تهجير الكرد الفيليين", "حملات الأنفال", "جريمة أحداث صلاة الجمعة", "جريمة إعدام التجار"], a: 1 },
+                { q: "أهم الآثار الناجمة عن تجفيف الأهوار هي:", o: ["ارتفاع درجات الحرارة وانخفاض الرطوبة", "زيادة مخاطر العواصف الترابية", "زيادة إنتاج المحاصيل", "زيادة عدد الطيور"], a: 1 },
+                { q: "الحق في الحياة يعتبر من الحقوق:", o: ["الاجتماعية", "الاقتصادية", "المدنية", "الثقافية"], a: 2 },
+                { q: "أهم وسائل آلية الإفقار والتجويع:", o: ["تعريض الممتلكات للفرهود", "إضعاف القدرة النقدية والشرائية للدينار العراقي", "زرع بذور الفساد", "زرع أحاسيس الضعف"], a: 1 },
+                { q: "إرغام الأسير أو شخص محمي على الخدمة في قوات سلطة معادية هو فعل يندرج تحت مسمى:", o: ["جرائم الحرب", "جرائم ضد الإنسانية", "جرائم التهجير", "الجرائم السياسية"], a: 0 },
+                { q: "أهم الآثار الناجمة عن تجريف بساتين النخيل هي:", o: ["زيادة الغطاء النباتي", "زيادة ظاهرة الاحتباس الحراري", "زيادة خصوبة التربة", "تحسين التنوع البيولوجي"], a: 1 },
+                { q: "نظام البعث كان يرى أن الشعب العراقي من أكثر الشعوب اطلاعاً على الأفكار المستحدثة التي كان يتفاعل معها بطريقة:", o: ["الاهتمام الكبير", "عدم الاهتمام", "تفاعل إيجابي وفعال", "النقد والتصويب"], a: 3 }
+            ]
+        };
+
+        // State Variables
+        let currentQuizKey = '';
+        let currentQuiz = [];
+        let userAnswers = {};
+        let timerInterval;
+        let seconds = 0;
+        let isSubmitted = false;
+
+        // Elements
+        const menuScreen = document.getElementById('menuScreen');
+        const quizArea = document.getElementById('quizArea');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const currentQuizTitle = document.getElementById('currentQuizTitle');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerContainer = document.getElementById('timerContainer');
+        const homeBtn = document.getElementById('homeBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultActions = document.getElementById('resultActions');
+        const resultSummary = document.getElementById('resultSummary');
+        const qCount = document.getElementById('qCount');
+        const scoreCircle = document.getElementById('scoreCircle');
+
+        function startQuiz(type) {
+            currentQuizKey = type;
+            currentQuiz = quizData[type];
+            userAnswers = {};
+            isSubmitted = false;
+            seconds = 0;
+            
+            // Set Title
+            let titleText = "";
+            if(type === 'mid65') titleText = "أسئلة مد 65";
+            else if(type === 'mid64') titleText = "أسئلة مد 64";
+            else titleText = "أسئلة فاينل 65 (النسخة الثانية)";
+            
+            currentQuizTitle.innerText = titleText;
+            qCount.innerText = currentQuiz.length;
+
+            // UI Switch
+            menuScreen.classList.add('hidden');
+            quizArea.classList.remove('hidden');
+            timerContainer.classList.remove('hidden');
+            homeBtn.classList.remove('hidden');
+            
+            // Reset Results UI
+            submitBtn.classList.remove('hidden');
+            resultActions.classList.add('hidden');
+            resultSummary.classList.add('hidden');
+            resultSummary.classList.remove('translate-y-0', 'opacity-100');
+            resultSummary.classList.add('translate-y-4', 'opacity-0');
+
+            renderQuestions();
+            startTimer();
+            window.scrollTo(0, 0);
+        }
+
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            currentQuiz.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 relative flex flex-col";
+                card.id = `q-card-${index}`;
+
+                // Question Number & Text
+                const header = document.createElement('div');
+                header.className = "mb-4";
+                const qNum = document.createElement('span');
+                qNum.className = "inline-block bg-blue-50 text-blue-600 text-xs font-bold px-2 py-1 rounded-md mb-2";
+                qNum.innerText = `سؤال ${index + 1}`;
+                const qText = document.createElement('h3');
+                qText.className = "font-bold text-lg text-gray-800 leading-relaxed";
+                qText.innerText = q.q;
+                
+                header.appendChild(qNum);
+                header.appendChild(qText);
+                card.appendChild(header);
+
+                // Options
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = "space-y-3 flex-grow";
+
+                q.o.forEach((opt, optIndex) => {
+                    const label = document.createElement('label');
+                    label.className = "cursor-pointer block relative group";
+                    
+                    const input = document.createElement('input');
+                    input.type = "radio";
+                    input.name = `question-${index}`;
+                    input.value = optIndex;
+                    input.className = "option-radio absolute opacity-0 w-0 h-0";
+                    input.onclick = () => selectAnswer(index, optIndex);
+
+                    const content = document.createElement('div');
+                    content.className = "p-3 rounded-lg border border-gray-200 text-gray-600 transition-all duration-200 group-hover:bg-gray-50 flex items-start";
+                    content.id = `q-${index}-opt-${optIndex}`;
+                    
+                    const indicator = document.createElement('div');
+                    indicator.className = "w-5 h-5 rounded-full border-2 border-gray-300 ml-3 flex-shrink-0 mt-0.5 group-hover:border-primary transition-colors";
+                    
+                    const textSpan = document.createElement('span');
+                    textSpan.className = "text-sm md:text-base";
+                    textSpan.innerText = opt;
+
+                    content.appendChild(indicator);
+                    content.appendChild(textSpan);
+                    label.appendChild(input);
+                    label.appendChild(content);
+                    optionsDiv.appendChild(label);
+                });
+
+                card.appendChild(optionsDiv);
+
+                // Feedback
+                const feedback = document.createElement('div');
+                feedback.id = `feedback-${index}`;
+                feedback.className = "mt-4 text-sm font-bold hidden p-3 rounded-lg text-center animate-fade-in";
+                card.appendChild(feedback);
+
+                questionsContainer.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qIndex, optIndex) {
+            if (isSubmitted) return;
+            userAnswers[qIndex] = optIndex;
+            
+            // Visual update for selection (handled by CSS, but ensure state is tracked)
+            const allOpts = document.querySelectorAll(`[id^="q-${qIndex}-opt-"]`);
+            allOpts.forEach(el => {
+                el.classList.remove('bg-blue-50', 'border-primary');
+                el.querySelector('div').classList.remove('bg-primary', 'border-primary');
+            });
+        }
+
+        function submitQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < currentQuiz.length) {
+                if(!confirm(`لقد أجبت على ${answeredCount} من أصل ${currentQuiz.length} سؤال. هل أنت متأكد من التسليم؟`)) return;
+            }
+
+            isSubmitted = true;
+            stopTimer();
+            
+            let score = 0;
+            currentQuiz.forEach((q, index) => {
+                const selected = userAnswers[index];
+                const feedback = document.getElementById(`feedback-${index}`);
+                
+                // Disable inputs
+                document.querySelectorAll(`input[name="question-${index}"]`).forEach(inp => inp.disabled = true);
+
+                let isCorrect = false;
+
+                // Remove old styles
+                for(let i=0; i<4; i++) {
+                     const el = document.getElementById(`q-${index}-opt-${i}`);
+                     if(el) el.classList.remove('border-gray-200');
+                }
+
+                if (selected !== undefined) {
+                    const selectedDiv = document.getElementById(`q-${index}-opt-${selected}`);
+                    if (selected === q.a) {
+                        score++;
+                        isCorrect = true;
+                        selectedDiv.classList.add('correct-answer');
+                    } else {
+                        selectedDiv.classList.add('wrong-answer');
+                        document.getElementById(`q-${index}-opt-${q.a}`).classList.add('correct-answer');
+                    }
+                } else {
+                     document.getElementById(`q-${index}-opt-${q.a}`).classList.add('correct-answer');
+                }
+
+                feedback.classList.remove('hidden');
+                if(isCorrect) {
+                    feedback.innerText = "إجابة صحيحة!";
+                    feedback.className = "mt-4 text-sm font-bold p-3 rounded-lg text-center bg-green-100 text-green-700";
+                } else {
+                    feedback.innerText = "إجابة خاطئة";
+                    feedback.className = "mt-4 text-sm font-bold p-3 rounded-lg text-center bg-red-100 text-red-700";
+                }
+            });
+
+            showResults(score);
+        }
+
+        function showResults(score) {
+            submitBtn.classList.add('hidden');
+            resultActions.classList.remove('hidden');
+            resultSummary.classList.remove('hidden');
+            
+            // Trigger animation
+            setTimeout(() => {
+                resultSummary.classList.remove('translate-y-4', 'opacity-0');
+                resultSummary.classList.add('translate-y-0', 'opacity-100');
+            }, 100);
+
+            const total = currentQuiz.length;
+            const percentage = Math.round((score / total) * 100);
+            
+            document.getElementById('scoreDisplay').innerText = `${percentage}%`;
+            document.getElementById('correctCount').innerText = score;
+            document.getElementById('totalCount').innerText = total;
+            
+            // Circle Animation
+            const dashOffset = 100 - percentage;
+            scoreCircle.style.strokeDasharray = `${percentage}, 100`;
+            
+            // Color coding
+            if (percentage >= 90) {
+                scoreCircle.classList.add('text-green-500');
+                scoreCircle.classList.remove('text-primary', 'text-yellow-500', 'text-red-500');
+                document.getElementById('scoreText').innerText = "ممتاز! أداء رائع 🎉";
+            } else if (percentage >= 70) {
+                scoreCircle.classList.add('text-primary');
+                document.getElementById('scoreText').innerText = "جيد جداً! 👏";
+            } else if (percentage >= 50) {
+                scoreCircle.classList.add('text-yellow-500');
+                document.getElementById('scoreText').innerText = "جيد، لكن يمكنك التحسن 👍";
+            } else {
+                scoreCircle.classList.add('text-red-500');
+                document.getElementById('scoreText').innerText = "حاول مرة أخرى 💪";
+            }
+
+            // Scroll up slightly to see results
+            resultSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function retryQuiz() {
+            startQuiz(currentQuizKey);
+        }
+
+        function goHome() {
+            stopTimer();
+            menuScreen.classList.remove('hidden');
+            quizArea.classList.add('hidden');
+            timerContainer.classList.add('hidden');
+            homeBtn.classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function startTimer() {
+            stopTimer();
+            seconds = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            timerDisplay.innerText = `${m}:${s}`;
+        }
+
+        function downloadResults() {
+            // Generate content for download
+            const title = document.getElementById('currentQuizTitle').innerText;
+            const score = document.getElementById('correctCount').innerText;
+            const total = document.getElementById('totalCount').innerText;
+            const percentage = document.getElementById('scoreDisplay').innerText;
+            
+            let htmlContent = `
+            <!DOCTYPE html>
+            <html lang="ar" dir="rtl">
+            <head>
+                <meta charset="UTF-8">
+                <title>نتيجة الاختبار: ${title}</title>
+                <style>
+                    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f9f9f9; }
+                    .header { text-align: center; border-bottom: 2px solid #ddd; padding-bottom: 20px; margin-bottom: 20px; }
+                    .score-box { background: #fff; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 30px; }
+                    .score-text { font-size: 24px; font-weight: bold; color: #2563eb; }
+                    .question-card { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #eee; }
+                    .q-text { font-weight: bold; margin-bottom: 10px; color: #333; }
+                    .option { padding: 8px; margin: 5px 0; border-radius: 4px; background: #f1f5f9; }
+                    .correct { background-color: #dcfce7; color: #166534; border: 1px solid #10b981; font-weight: bold; }
+                    .wrong { background-color: #fee2e2; color: #991b1b; text-decoration: line-through; }
+                    .user-choice { border-left: 4px solid #2563eb; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>تقرير نتيجة الاختبار</h1>
+                    <h2>${title}</h2>
+                    <p>التاريخ: ${new Date().toLocaleDateString('ar-EG')}</p>
+                </div>
+
+                <div class="score-box">
+                    <p>النتيجة النهائية</p>
+                    <div class="score-text">${score} / ${total} (${percentage})</div>
+                </div>
+
+                <div class="details">
+            `;
+
+            currentQuiz.forEach((q, idx) => {
+                const userChoice = userAnswers[idx];
+                const isCorrect = userChoice === q.a;
+                
+                htmlContent += `<div class="question-card">
+                    <div class="q-text">س ${idx + 1}: ${q.q}</div>`;
+                
+                q.o.forEach((opt, optIdx) => {
+                    let className = "option";
+                    let prefix = "";
+                    
+                    // Logic for report styling
+                    if (optIdx === q.a) className += " correct"; // Always mark correct answer green
+                    if (userChoice === optIdx && !isCorrect) className += " wrong"; // Mark wrong user choice red
+                    if (userChoice === optIdx) prefix = " (إجابتك) ";
+
+                    htmlContent += `<div class="${className}">${opt} ${prefix}</div>`;
+                });
+
+                htmlContent += `</div>`;
+            });
+
+            htmlContent += `
+                </div>
+            </body>
+            </html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `نتيجة_الاختبار_${new Date().getTime()}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+</html>
+
